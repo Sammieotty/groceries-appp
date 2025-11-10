@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Groceries for Us 🧺💕 (Synced + Discord)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #fff7f3;
+      --card: #ffffff;
+      --accent: #f7b8b8;
+      --accent-soft: #ffe0dd;
+      --text-main: #5b4a4a;
+      --text-soft: #a28a8a;
+      --border-soft: #f3d4cb;
+      --green: #b6e6b3;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 24px;
+      box-shadow: 0 8px 24px rgba(220, 170, 150, 0.35);
+      padding: 18px 18px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background-image:
+        radial-gradient(circle at 10% 20%, #ffe6e0 0, transparent 55%),
+        radial-gradient(circle at 90% 0, #ffe8f4 0, transparent 55%),
+        radial-gradient(circle at 80% 90%, #fff5c7 0, transparent 55%);
+      opacity: 0.8;
+      z-index: -1;
+    }
+
+    h1 {
+      margin: 4px 0 2px;
+      font-size: 22px;
+      text-align: center;
+    }
+
+    h1 span {
+      font-size: 24px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+
+    .info {
+      font-size: 10px;
+      text-align: center;
+      color: var(--text-soft);
+      margin-bottom: 10px;
+    }
+
+    .mode-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 12px;
+    }
+
+    .pill {
+      display: flex;
+      background: var(--accent-soft);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .pill button {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill button.active {
+      background: var(--card);
+      color: var(--text-main);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+
+    form {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 12px 12px 10px;
+      border: 1px dashed var(--border-soft);
+      margin-bottom: 14px;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+    }
+
+    label {
+      color: var(--text-soft);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      padding: 7px 9px;
+      font-size: 13px;
+      outline: none;
+      background: #fffaf7;
+    }
+
+    textarea {
+      resize: none;
+      min-height: 42px;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(247,184,184,0.35);
+    }
+
+    .add-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 0;
+      margin-top: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f8b3b3, #ffc6a8);
+      color: #5c3b37;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(244, 163, 138, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .counter {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      font-size: 11px;
+    }
+
+    .items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+
+    .item-card {
+      display: flex;
+      gap: 10px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 9px 10px;
+      border: 1px solid var(--border-soft);
+      align-items: center;
+    }
+
+    .item-emoji {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .item-main {
+      flex: 1;
+      font-size: 13px;
+    }
+
+    .item-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 2px;
+    }
+
+    .item-name {
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #fff8e3;
+      color: #c07b3f;
+    }
+
+    .urgent {
+      background: #ffd7d3;
+      color: #bf4a4a;
+    }
+
+    .item-note {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .item-meta {
+      font-size: 10px;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    .item-actions {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .small-btn {
+      border-radius: 999px;
+      border: none;
+      font-size: 11px;
+      padding: 4px 8px;
+      cursor: pointer;
+      background: #f1f1f1;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .small-btn.done {
+      background: var(--green);
+      color: #355635;
+    }
+
+    .small-btn.delete {
+      background: #ffe1e1;
+      color: #a65252;
+    }
+
+    .empty {
+      font-size: 12px;
+      text-align: center;
+      color: var(--text-soft);
+      padding: 16px 0 6px;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 10px;
+      text-align: center;
+      color: var(--text-soft);
+    }
+
+    .webhook-warning {
+      font-size: 10px;
+      text-align: center;
+      color: #b45757;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Grocery List for Us <span>🛒💕</span></h1>
+    <div class="subtitle">
+      Shared live between both of us, with Discord notifications 💖
+    </div>
+    <div class="info">
+      Both of you open this page (same file or same URL). When someone adds or updates an item, it syncs through Firebase and sends a cute message to your Discord channel.
+    </div>
+
+    <div class="mode-toggle">
+      <div class="pill">
+        <button id="modeOrder" class="active">📝 Order Mode</button>
+        <button id="modeShop">🛍️ Shopping Mode</button>
+      </div>
+    </div>
+
+    <form id="itemForm">
+      <div class="field-row">
+        <div class="field">
+          <label for="name">Item Name</label>
+          <input id="name" type="text" required placeholder="e.g. milk, bread, apples..." />
+        </div>
+        <div class="field" style="max-width: 90px;">
+          <label for="qty">Qty</label>
+          <input id="qty" type="number" min="1" value="1" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="note">Notes</label>
+          <textarea id="note" placeholder="brand, flavor, etc."></textarea>
+        </div>
+        <div class="field" style="max-width: 86px;">
+          <label for="emoji">Icon</label>
+          <select id="emoji">
+            <option>🧃</option>
+            <option>🥛</option>
+            <option>🍞</option>
+            <option>🧀</option>
+            <option>🥬</option>
+            <option>🍎</option>
+            <option>🍜</option>
+            <option>🍪</option>
+            <option>🍗</option>
+            <option>🛒</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row" style="align-items:center; font-size:11px; color:var(--text-soft);">
+        <label><input id="urgent" type="checkbox" /> Make it urgent 💨</label>
+      </div>
+
+      <button type="submit" class="add-btn">Add to list ✨</button>
+    </form>
+
+    <div class="list-header">
+      <span>Today's Grocery List</span>
+      <span class="counter" id="counter">0 items</span>
+    </div>
+
+    <div id="items" class="items"></div>
+
+    <div class="footer-note">
+      All done? Time for cuddles 💕
+    </div>
+    <div class="webhook-warning">
+      Setup needed: add your Firebase config and Discord webhook URL inside the &lt;script&gt; at the bottom of this file.
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    // 1) FILL THESE IN WITH YOUR OWN DATA BEFORE USING
+    // ------------------------------------------------
+    // Firebase config from: Firebase console → Project settings → General → Your apps → Web app
+    const firebaseConfig = {
+  apiKey: "AIzaSyCDBs6Na7PA7yfr3SqLs6-3M8haqEWj_Fw",
+  authDomain: "sammie-27ef4.firebaseapp.com",
+  projectId: "sammie-27ef4",
+  storageBucket: "sammie-27ef4.appspot.com",
+  messagingSenderId: "411388287707",
+  appId: "1:411388287707:web:d1fbd341a46b63c5fc0afe",
+  measurementId: "G-RT8S0HMJRZ"
+};
+
+    // Discord webhook: from your Discord channel's Integrations → Webhooks → Copy Webhook URL
+    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1437554477744783419/pwmkBYHbuQ794WhGMGSnnexmun6WOBpiT7JmY8EsP07JKthMQKcURb6P6_F-lzNs5rWN";
+    // ------------------------------------------------
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const form = document.getElementById("itemForm");
+    const nameInput = document.getElementById("name");
+    const qtyInput = document.getElementById("qty");
+    const noteInput = document.getElementById("note");
+    const emojiSelect = document.getElementById("emoji");
+    const urgentCheckbox = document.getElementById("urgent");
+    const itemsContainer = document.getElementById("items");
+    const counter = document.getElementById("counter");
+    const modeOrderBtn = document.getElementById("modeOrder");
+    const modeShopBtn = document.getElementById("modeShop");
+
+    let mode = "order";
+    let items = []; // local cache of items from Firestore
+
+    function sendDiscordMessage(message) {
+      if (!DISCORD_WEBHOOK_URL || DISCORD_WEBHOOK_URL.startsWith("PASTE_")) {
+        console.warn("Discord webhook URL not set.");
+        return;
+      }
+      try {
+        fetch(DISCORD_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ content: message })
+        }).catch(err => console.warn("Discord webhook error:", err));
+      } catch (e) {
+        console.warn("Discord webhook error:", e);
+      }
+    }
+
+    function updateCounter() {
+      const remaining = items.filter(i => !i.bought).length;
+      counter.textContent = `${remaining} item${remaining === 1 ? "" : "s"}`;
+    }
+
+    function renderItems() {
+      itemsContainer.innerHTML = "";
+      if (!items.length) {
+        itemsContainer.innerHTML = '<div class="empty">Nothing added yet ✨</div>';
+        updateCounter();
+        return;
+      }
+
+      // sort in JS to avoid Firestore composite index issues
+      const sorted = [...items].sort((a, b) => {
+        if (a.bought === b.bought) {
+          if (a.urgent === b.urgent) return a.createdAt - b.createdAt;
+          return a.urgent ? -1 : 1;
+        }
+        return a.bought ? 1 : -1;
+      });
+
+      sorted.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        const emoji = document.createElement("div");
+        emoji.className = "item-emoji";
+        emoji.textContent = item.emoji || "🛒";
+
+        const main = document.createElement("div");
+        main.className = "item-main";
+
+        const title = document.createElement("div");
+        title.className = "item-title";
+
+        const nameSpan = document.createElement("div");
+        nameSpan.className = "item-name";
+        nameSpan.textContent = `${item.name} × ${item.qty}`;
+
+        const badge = document.createElement("span");
+        badge.className = "badge" + (item.urgent ? " urgent" : "");
+        badge.textContent = item.bought
+          ? "Bought ✅"
+          : item.urgent
+          ? "Urgent!"
+          : "Pending";
+
+        title.appendChild(nameSpan);
+        title.appendChild(badge);
+
+        const note = document.createElement("div");
+        note.className = "item-note";
+        if (item.note) note.textContent = item.note;
+
+        const meta = document.createElement("div");
+        meta.className = "item-meta";
+        const date = item.createdAt ? new Date(item.createdAt) : new Date();
+        meta.textContent = "Added on " + date.toLocaleString();
+
+        main.appendChild(title);
+        if (item.note) main.appendChild(note);
+        main.appendChild(meta);
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.className = "small-btn" + (item.bought ? " done" : "");
+        toggleBtn.textContent = item.bought ? "Unmark" : "Bought";
+        toggleBtn.addEventListener("click", () => {
+          db.collection("groceries").doc(item.id).update({
+            bought: !item.bought
+          }).then(() => {
+            const msg = item.bought
+              ? `🔁 "${item.name}" is back to pending on the list 🧺`
+              : `✅ "${item.name}" has been bought 💚`;
+            sendDiscordMessage(msg);
+          });
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "small-btn delete";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => {
+          db.collection("groceries").doc(item.id).delete().then(() => {
+            sendDiscordMessage(`🗑️ "${item.name}" was removed from the grocery list.`);
+          });
+        });
+
+        actions.appendChild(toggleBtn);
+        actions.appendChild(delBtn);
+
+        card.appendChild(emoji);
+        card.appendChild(main);
+        card.appendChild(actions);
+
+        if (mode === "shop") {
+          delBtn.style.display = "none";
+        }
+
+        itemsContainer.appendChild(card);
+      });
+
+      updateCounter();
+    }
+
+    // Real-time listener
+    db.collection("groceries").onSnapshot(snapshot => {
+      items = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          name: data.name || "",
+          qty: data.qty || 1,
+          note: data.note || "",
+          emoji: data.emoji || "🛒",
+          urgent: !!data.urgent,
+          bought: !!data.bought,
+          createdAt: data.createdAt ? data.createdAt.toMillis() : Date.now()
+        };
+      });
+      renderItems();
+    });
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) return;
+      const qty = parseInt(qtyInput.value || "1", 10);
+      const note = noteInput.value.trim();
+      const emoji = emojiSelect.value;
+      const urgent = urgentCheckbox.checked;
+
+      const newItem = {
+        name,
+        qty: qty > 0 ? qty : 1,
+        note,
+        emoji,
+        urgent,
+        bought: false,
+        createdAt: firebase.firestore.Timestamp.now()
+      };
+
+      db.collection("groceries").add(newItem).then(() => {
+        const urgentText = urgent ? " (URGENT 💨)" : "";
+        sendDiscordMessage(
+          `💌 Babe added **${newItem.name} × ${newItem.qty}** to the grocery list${urgentText} 🧺💕`
+        );
+      });
+
+      form.reset();
+      qtyInput.value = 1;
+    });
+
+    function setMode(newMode) {
+      mode = newMode;
+      if (mode === "order") {
+        modeOrderBtn.classList.add("active");
+        modeShopBtn.classList.remove("active");
+        form.style.display = "block";
+      } else {
+        modeOrderBtn.classList.remove("active");
+        modeShopBtn.classList.add("active");
+        form.style.display = "none";
+      }
+      renderItems();
+    }
+
+    modeOrderBtn.addEventListener("click", () => setMode("order"));
+    modeShopBtn.addEventListener("click", () => setMode("shop"));
+  </script>
+</body>
+</html>
